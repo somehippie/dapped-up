@@ -72,6 +72,7 @@ button.address { width: 100%; background: none; border: 0; text-align: left; }
 button.address span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 button.address:active { color: var(--ink); }
 button.address:focus-visible { outline-offset: -4px; }
+.sheet .address { padding: 0; }
 
 /* The license block: square corners, solid ink rules, never under 14px. Side by side when two fit; one above
    the other on a small phone or with large text. The ink shows through the 1px gap, so the rule is right

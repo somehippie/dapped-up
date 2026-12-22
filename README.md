@@ -205,7 +205,7 @@ with a different `cards` folder.
 [Apache 2.0](LICENSE): use it, change it, share it or sell it. If you pass on your own version, include the
 [LICENSE](LICENSE) and the [NOTICE](NOTICE), which credits Paolo Bonaccorsi, and say in any code file you changed
 that you changed it. The app you build already carries both, and filling in your own cards doesn't count as a
-change.
+change. The last line of **Help** credits Paolo too; please leave it in.
 
 The exceptions are the author's own cards and pictures, the fonts (Archivo and Public Sans, SIL Open Font
 License) and [Project Nayuki's QR Code generator](https://www.nayuki.io/page/qr-code-generator-library) (MIT).

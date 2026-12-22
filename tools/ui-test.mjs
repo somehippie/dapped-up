@@ -249,6 +249,10 @@ console.log("Taps");
   await p.tap('[data-open="help"]'); await p.tap("#see-dap"); await p.waitForTimeout(80);
   check("Help can show you the dap, buzz and all", await p.isVisible("#shared") && (await p.last("buzz"))[1] === "shared");
   check("without claiming anything was shared", !/shared/i.test(await p.textContent("#shared .words")), await p.textContent("#shared .words"));
+  await p.tap("#credit");
+  check("Help says who made it, and leads to the project", (await p.innerText("#help .sheet-body > :last-child")) === "Dapped Up by Paolo Bonaccorsi" && (await p.last("open"))[1] === "https://github.com/somehippie/dapped-up");
+  await p.evaluate(() => App.back()); await p.tap('[data-open="client"]');
+  check("nobody you hand a card to sees that", !/Bonaccorsi/.test(await p.innerText("body")));
   await p.done();
 }
 
@@ -337,6 +341,12 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
 let lowest = 99, smallest = 99, faintest = 99;
 const SIZES = [{ w: 412, h: 847, name: "Pixel 9" }, { w: 448, h: 920, name: "Pixel 9 Pro XL" }, { w: 360, h: 640, name: "small phone" }, { w: 840, h: 900, name: "foldable" }, { w: 412, h: 847, text: 1.3, name: "large text" }, { w: 412, h: 847, text: 2, name: "largest text" }];
 async function layout(site) {
+{
+  const p = await open({}, { site });
+  await p.tap('[data-open="help"]');
+  check("Help credits the author, except in his own app", await p.isVisible("#credit") === await p.evaluate(() => window.CREDIT !== false));
+  await p.done();
+}
 for (const size of SIZES) {
   for (const theme of ["light", "dark"]) {
     const p = await open({ theme }, { ...size, site });

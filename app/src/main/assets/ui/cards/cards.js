@@ -1,53 +1,56 @@
-/* Your cards. This file and the pictures in img/ are all you need to change.
+/* Paolo Bonaccorsi's cards. Everything in this folder is his: all rights reserved. The `main` branch has blank
+ * cards to put your own in, and explains what each line does.
  *
- * Put your link between the quotes after `url`, then change the words around it. Only the link and the
- * name are required. Delete the cards you don't need. Four is the most that fits.
- *
- *   url      Where the card leads: your site, your Linktree, your portfolio, any page.
- *   tab      What you call this card, in a word or two. Only you see it.
- *   name     The headline: your name, or your company's.
- *   second   Optional. A smaller line under it: your title, or your own name when the headline is a company.
- *   line     Optional. What you do. After a line break (\n), the last line is set darker. Use that for what to
- *            do next.
- *   cover    A picture from img/. It's cropped to a wide strip, so pick one that reads that way.
- *
- * A card with no url is a blank. The app keeps it out of sight and offers it when you press "Save and add
- * another card" on the phone, so a blank or two is worth leaving in.
- *
- * You can also give a card any of these. README.md has examples.
- *
- *   text, subject, email, sign   Your own words for the text and the email. Without them, the app writes
- *                                "Hi, it's Sam Rivera. Good meeting you. Here's my card:"
- *   license                      A license number that has to be on every ad. It's shown on the card and added
- *                                to every message, and editing a message can't remove it.
- *   mark                         A square picture for small places, when the cover doesn't crop well.
- *   type                         "wide" or "public" for a different typeface.
+ * Keep `text` to plain punctuation ('  -  .  :). One curly quote or long dash switches the whole message to a
+ * character set that holds 70 characters per SMS instead of 160.
  */
 window.CARDS = [
   {
-    id: "one",
-    url: "",
-    tab: "My card",
-    name: "Your name",
-    line: "What you do, in a line or two.",
-    cover: "img/clasp.svg"
+    id: "links",
+    url: "https://linktr.ee/pbjelly",
+    tab: "Linktree",
+    name: "Paolo Bonaccorsi",
+    line: "Strategist and builder across A&R, AI training, personal finance and real estate.",
+    cover: "img/orb-wide.webp",
+    mark: "img/orb-mark.webp",
+    text: "Hi, it's Paolo Bonaccorsi. Good meeting you. Here's everything I do, in one place:",
+    subject: "Paolo Bonaccorsi: good meeting you",
+    email: "Hi,\n\nGood meeting you. Here's everything I do, in one place:",
+    sign: "Paolo Bonaccorsi"
   },
   {
-    id: "two",
-    url: "",
-    tab: "Work",
-    name: "Your company",
-    second: "Your name",
-    line: "A question your clients ask?\nWhat to do next.",
-    cover: "img/arms.svg"
+    id: "tech",
+    url: "https://somehippie.github.io/small-tech-llc/",
+    dap: true,
+    tab: "Small Tech",
+    type: "wide",
+    name: "Small Tech LLC",
+    second: "Paolo Bonaccorsi",
+    line: "Starting a project? Making a purchase?\nCall me first.",
+    cover: "img/orb.webp",
+    mark: "img/wave-mark.webp",
+    text: "Hi, it's Paolo Bonaccorsi from Small Tech. Good talking with you. The first call is free. Here's what I help with:",
+    subject: "Small Tech: what I help with",
+    email: "Hi,\n\nGood talking with you. The first call is free. Here's what I help with:",
+    sign: "Paolo Bonaccorsi\nSmall Tech LLC"
   },
   {
-    id: "three",
-    url: "",
-    tab: "Side project",
-    name: "Your project",
-    second: "Your name",
-    line: "Why it's worth a look.",
-    cover: "img/fingers.svg"
+    id: "homes",
+    url: "https://somehippie.github.io/paolo-bonaccorsi-re/",
+    dap: true,
+    tab: "Real estate",
+    type: "public",
+    name: "Paolo Bonaccorsi",
+    line: "Buying or selling in the Bay Area?\nStart with a free plan.",
+    cover: "img/hills.webp",
+    mark: "img/hills-mark.webp",
+    text: "Hi, it's Paolo Bonaccorsi, real estate salesperson in Fremont. Good talking with you. Buying or selling, start with a free plan:",
+    subject: "Buying or selling: start with a free plan",
+    email: "Hi,\n\nGood talking with you. Whether you're buying or selling, start here. The plan is free, with no obligation:",
+    sign: "Paolo",
+    license: [
+      { label: "Salesperson", name: "Paolo Bonaccorsi", number: "CA DRE #02339106" },
+      { label: "Responsible broker", name: "American United Mortgage Corp", number: "CA DRE #01864229" }
+    ]
   }
 ];

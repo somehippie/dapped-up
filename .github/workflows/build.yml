@@ -20,6 +20,9 @@ jobs:
           cache: gradle
       - name: Tap tests, Android's own checks and a debug build
         run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - name: Everything Android's checks found
+        if: failure()
+        run: cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
       - name: Screens
         run: |
           npm install --no-save --no-package-lock playwright

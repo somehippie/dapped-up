@@ -307,8 +307,10 @@ public final class MainActivity extends Activity {
         }
     }
 
+    // How Android 12 and older report the back gesture. setPanelOpen covers the newer way.
     @Override
-    @SuppressWarnings("deprecation") // how Android 15 and older report the back gesture
+    @SuppressLint("GestureBackNavigation")
+    @SuppressWarnings("deprecation")
     public void onBackPressed() {
         if (panelOpen) tellPage("back", null);
         else super.onBackPressed();

@@ -1,5 +1,6 @@
 package io.github.somehippie.card;
 
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.Build;
@@ -17,6 +18,8 @@ public final class CardTile extends TileService {
     }
 
     @Override
+    @SuppressLint("StartActivityAndCollapseDeprecated") // the older call is only for Android 13 and older
+    @SuppressWarnings("deprecation")
     public void onClick() {
         Intent open = new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         if (Build.VERSION.SDK_INT >= 34) {

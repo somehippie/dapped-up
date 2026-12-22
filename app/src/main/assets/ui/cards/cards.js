@@ -54,3 +54,6 @@ window.CARDS = [
     ]
   }
 ];
+
+/* This app is his, so Help doesn't need to say who made it. */
+window.CREDIT = false;

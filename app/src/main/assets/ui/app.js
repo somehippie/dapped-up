@@ -420,6 +420,9 @@
   });
   $("fix-nfc").addEventListener("click", function () { phone.nfcSettings(); });
   $("add-tile").addEventListener("click", function () { phone.addTile(); });
+  /* Who made it, and where to get one of your own. His own app leaves this out, in its cards.js. */
+  $("credit").hidden = window.CREDIT === false;
+  $("credit").addEventListener("click", function () { phone.open("https://github.com/somehippie/dapped-up"); });
 
   window.App = {
     nfc: setNfc,

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src data:">
+<title>Dapped Up</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="design/tokens.css">
+<link rel="stylesheet" href="dap.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-flavor="pb">
+
+<!-- What you see: the live card on top to look at, everything you press at the bottom. -->
+<main id="home" class="home">
+  <header class="status">
+    <p class="ready" id="ready"><span class="lamp" aria-hidden="true"></span><span id="ready-text">Ready to tap</span></p>
+    <button class="quiet" id="fix-nfc" hidden>Turn it on</button>
+    <span class="spacer"></span>
+    <button class="quiet" data-open="help">Help</button>
+    <button class="quiet" data-open="edit">Edit</button>
+  </header>
+
+  <div class="track" id="track"></div>
+
+  <div class="controls">
+    <div class="tabs" id="tabs" role="group" aria-label="Card to share"></div>
+    <div class="actions" role="group" aria-label="Other ways to hand it over">
+      <div class="pair"><button class="btn btn-primary" data-open="text">Text</button><button class="btn btn-secondary" data-open="email">Email</button></div>
+      <div class="pair"><button class="btn btn-secondary" data-open="client">QR code</button><button class="btn btn-secondary" id="share">Share</button></div>
+    </div>
+  </div>
+</main>
+
+<!-- What they see: one card, one code, one instruction. Nothing about the other cards. -->
+<section class="client panel" id="client" data-theme="light" aria-label="Card, full screen" hidden></section>
+
+<section class="panel sheet" id="text" aria-labelledby="text-h" hidden>
+  <header class="sheet-head"><img class="mark" data-mark alt=""><div><h1 id="text-h">Text this card</h1><p data-tab></p></div><button class="quiet" data-close>Cancel</button></header>
+  <form class="sheet-body" id="text-form" novalidate>
+    <div class="field">
+      <label for="number">Mobile number</label>
+      <input class="big" id="number" type="tel" inputmode="tel" autocomplete="off" enterkeyhint="go" aria-describedby="number-error">
+      <p class="error" id="number-error" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <label for="text-body">Message</label>
+      <textarea id="text-body" rows="3"></textarea>
+      <p class="added" data-added></p>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary wide">Open in Messages</button></div>
+  </form>
+</section>
+
+<section class="panel sheet" id="email" aria-labelledby="email-h" hidden>
+  <header class="sheet-head"><img class="mark" data-mark alt=""><div><h1 id="email-h">Email this card</h1><p data-tab></p></div><button class="quiet" data-close>Cancel</button></header>
+  <form class="sheet-body" id="email-form" novalidate>
+    <div class="field">
+      <label for="address">Email address</label>
+      <input class="big" id="address" type="email" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="address-error">
+      <p class="error" id="address-error" role="alert" hidden></p>
+    </div>
+    <div class="field">
+      <label for="email-body">Message</label>
+      <textarea id="email-body" rows="4"></textarea>
+      <p class="added" data-added></p>
+    </div>
+    <div class="sheet-foot"><button class="btn btn-primary wide">Open in email</button></div>
+  </form>
+</section>
+
+<section class="panel sheet" id="edit" aria-labelledby="edit-h" hidden>
+  <header class="sheet-head"><img class="mark" data-mark alt=""><div><h1 id="edit-h">Edit this card</h1><p data-tab></p></div><button class="quiet" data-close>Cancel</button></header>
+  <form class="sheet-body" id="edit-form" novalidate>
+    <div class="field"><label for="e-url">Link</label><input id="e-url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="url-error"><p class="error" id="url-error" role="alert" hidden></p></div>
+    <div class="field"><label for="e-tab">Tab name</label><input id="e-tab" name="tab" maxlength="14" autocomplete="off"></div>
+    <div class="field"><label for="e-name">Name on the card</label><input id="e-name" name="name" maxlength="32" autocomplete="off"></div>
+    <div class="field"><label for="e-second">Second line (optional)</label><input id="e-second" name="second" maxlength="32" autocomplete="off"></div>
+    <div class="field"><label for="e-line">What you do</label><textarea id="e-line" name="line" rows="2" maxlength="90"></textarea></div>
+    <div class="field"><label for="e-text">Text message</label><textarea id="e-text" name="text" rows="3"></textarea></div>
+    <div class="field"><label for="e-subject">Email subject</label><input id="e-subject" name="subject" autocomplete="off"></div>
+    <div class="field"><label for="e-email">Email message</label><textarea id="e-email" name="email" rows="4"></textarea></div>
+    <div class="field"><label for="e-sign">Email sign-off</label><textarea id="e-sign" name="sign" rows="2"></textarea></div>
+    <p class="added" id="edit-note"></p>
+    <button class="btn btn-secondary wide" type="button" id="reset">Undo all my edits to this card</button>
+    <div class="sheet-foot"><button class="btn btn-primary wide">Save card</button></div>
+  </form>
+</section>
+
+<section class="panel sheet" id="help" aria-labelledby="help-h" hidden>
+  <header class="sheet-head"><div><h1 id="help-h">Help</h1></div><button class="quiet" data-close>Done</button></header>
+  <div class="sheet-body">
+    <h2>Where to hold the phones</h2>
+    <svg class="diagram" viewBox="0 0 320 178" role="img" aria-label="Two drawings. The top edge of an iPhone against the back of this phone, a little above the middle. Two Android phones back to back.">
+      <rect x="36" y="4" width="80" height="168" rx="12"/><rect x="44" y="18" width="64" height="17" rx="8.5"/>
+      <rect class="over" x="41" y="72" width="70" height="150" rx="11"/>
+      <rect x="196" y="4" width="80" height="168" rx="12"/><rect x="204" y="18" width="64" height="17" rx="8.5"/>
+      <rect class="over" x="212" y="12" width="80" height="160" rx="12"/>
+      <circle cx="76" cy="76" r="8"/><circle cx="244" cy="76" r="8"/>
+    </svg>
+    <div class="legend"><p><b>iPhone</b>Its top edge on the back of this phone, <span data-spot>a little above the middle</span>.</p><p><b>Android</b>Back to back.</p></div>
+    <p>Hold for a second. When theirs has read the card, this phone buzzes twice and two hands dap. iPhones and phones on Android 17 show a banner, and the page opens when they tap it. Older Android phones open it straight away.</p>
+    <button class="btn btn-secondary wide" id="see-dap">See the dap</button>
+    <h2>If nothing happens</h2>
+    <p>Wake and unlock their phone, close its camera, then try again a little higher or lower. A thick case can block it. iPhones older than the XS can't do this, so show them the code.</p>
+    <h2>Faster ways in</h2>
+    <p>Hold down the app's icon and pick a card to open straight to it. Drag a card out of that menu to give it its own icon.</p>
+    <p id="tile-text">Or add the tile, and open your card from the top of any screen.</p>
+    <button class="btn btn-secondary wide" id="add-tile">Add to quick settings</button>
+    <p class="fine">Dapped Up has no internet access. It answers a tap only while it's open on screen, and it doesn't keep the numbers or emails you type. <span id="version"></span></p>
+  </div>
+</section>
+
+<!-- The one moment of motion: two hands dap when a phone has read the whole card. dap.js draws them. -->
+<div class="shared" id="shared" aria-hidden="true"><div class="words"><p class="big-word">Dapped up</p><p class="next" id="shared-text"></p></div></div>
+<div class="sr-only" id="announce" role="status"></div>
+
+<script src="qrcodegen.js"></script>
+<script src="cards.js"></script>
+<script src="dap.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

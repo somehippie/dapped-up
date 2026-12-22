@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D2760000850101 is the NFC Forum's number for "a tag with a message on it". Answering to it is
+     what makes the phone look like an NFC sticker. It isn't a payment card and doesn't touch Wallet. -->
+<host-apdu-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/service_name"
+    android:requireDeviceUnlock="false">
+    <aid-group
+        android:category="other"
+        android:description="@string/service_name">
+        <aid-filter android:name="D2760000850101" />
+    </aid-group>
+</host-apdu-service>

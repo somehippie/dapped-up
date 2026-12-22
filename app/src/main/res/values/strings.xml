@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dapped Up</string>
+    <string name="service_name">Dapped Up: your business card</string>
+    <string name="tile_there">Already in your quick settings</string>
+    <string name="no_page">Android is updating its web view, so the card can\'t be drawn yet. Taps still share the last card you used. Reopen Dapped Up in a minute.</string>
+</resources>

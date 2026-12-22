@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page ground and ink from assets/ui/design/tokens.css, for the edges Android draws. -->
+<resources>
+    <color name="paper">#E4E6E3</color>
+    <color name="ink">#17191B</color>
+    <color name="tile">#121417</color>
+</resources>

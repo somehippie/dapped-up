@@ -1,0 +1,58 @@
+/* One look for the whole app: the paper and ink of the Paolo Bonaccorsi design system with Small Tech's green.
+   It doesn't change from card to card. A card brings its own cover, words and typeface, nothing else.
+   dap = the logo's colours, the same by day and by night. The hands are drawn in them at 3:1 or better. */
+:root {
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;  --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+  --radius-0: 0px; --radius-sm: 3px; --radius-md: 6px; --radius-knob: 9999px;
+  --font-archivo: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-public: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+  --dap-ground: #2f5644; --dap-yours: #f2f3f1; --dap-theirs: #8db9a2;
+}
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --paper: #e4e6e3;
+  --surface: #f2f3f1;
+  --surface-2: #d6d9d6;
+  --ink: #17191b;
+  --ink-soft: #464c51;
+  --ink-faint: #545b61;
+  --rule: #b9bebd;
+  --accent: #2f5644;
+  --accent-ink: #264536;
+  --on-accent: #f2f3f1;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #141618;
+  --surface: #1c1f22;
+  --surface-2: #262a2e;
+  --ink: #e6e8e6;
+  --ink-soft: #a9afb3;
+  --ink-faint: #8e959a;
+  --rule: #33383d;
+  --accent: #8db9a2;
+  --accent-ink: #a6cbb7;
+  --on-accent: #141618;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #141618;
+    --surface: #1c1f22;
+    --surface-2: #262a2e;
+    --ink: #e6e8e6;
+    --ink-soft: #a9afb3;
+    --ink-faint: #8e959a;
+    --rule: #33383d;
+    --accent: #8db9a2;
+    --accent-ink: #a6cbb7;
+    --on-accent: #141618;
+  }
+}
+
+/* A card's flavor is only the typeface of its words, matched to the page it opens. */
+[data-flavor="pb"], [data-flavor="st"] { --face: var(--font-archivo); }
+[data-flavor="re"] { --face: var(--font-public); }
+[data-flavor] { color: var(--ink); font-family: var(--face); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

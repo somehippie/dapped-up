@@ -1,0 +1,26 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: gradle/actions/wrapper-validation@v6 # is gradle-wrapper.jar a genuine one?
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+      - name: Tap tests, Android's own checks and a debug build
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebug
+      - name: Screens
+        run: |
+          npm install --no-save --no-package-lock playwright
+          node tools/ui-test.mjs

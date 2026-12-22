@@ -1,0 +1,14 @@
+# The signing key. Anyone who has it can publish an update that replaces your app.
+/signing/
+
+# Builds and machine-specific files
+/build/
+/app/build/
+.gradle/
+.kotlin/
+local.properties
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+node_modules/

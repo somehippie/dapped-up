@@ -1,3 +1,5 @@
+# Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+# SPDX-License-Identifier: Apache-2.0
 """Draws the dap: your hand and theirs, clasped.
 
 The logo, the launcher and quick settings icons, and the animations in the app, in the README and for your own
@@ -241,7 +243,10 @@ LOOK = f""".dap .you{{fill:var(--yours)}} .dap .them{{fill:var(--theirs)}}
 .dap-reach{{transform-origin:0 0;transform:{AWAY}}}
 .dap-snap{{fill:none;stroke:var(--yours);stroke-linecap:round;opacity:0}}
 """
-NOTE = "/* Drawn by tools/dap.py, which explains the grip and the moves. Change it there. */\n"
+NOTE = """/* Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+ * SPDX-License-Identifier: Apache-2.0 */
+/* Drawn by tools/dap.py, which explains the grip and the moves. Change it there. */
+"""
 
 
 def motion():
@@ -267,7 +272,9 @@ PAGE = """/* Dapped Up, on their phone. When somebody opens your page from a tap
  * code, or gets a text, sees the page as it always was. To change the words, put data-title or data-words on the
  * script tag.
  *
- * Drawn by tools/dap.py in https://github.com/somehippie/dapped-up. MIT License. */
+ * Drawn by tools/dap.py in https://github.com/somehippie/dapped-up
+ * Copyright 2026 Paolo Bonaccorsi (somehippie)
+ * SPDX-License-Identifier: Apache-2.0 */
 (function () {
   "use strict";
   if (location.hash !== "#dap") return;

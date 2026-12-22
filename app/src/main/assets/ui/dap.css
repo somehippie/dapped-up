@@ -1,3 +1,5 @@
+/* Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+ * SPDX-License-Identifier: Apache-2.0 */
 /* Drawn by tools/dap.py, which explains the grip and the moves. Change it there. */
 .dap .you{fill:var(--yours)} .dap .them{fill:var(--theirs)}
 .dap .edge{fill:var(--behind);stroke:var(--behind);stroke-width:4.2;stroke-linejoin:round}

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+# SPDX-License-Identifier: Apache-2.0
 # Builds a signed APK with Ubuntu's own Android packages: no Android Studio, no Gradle, no Google
 # servers. It's for a machine that can't reach them. Everywhere else, use Gradle.
 #

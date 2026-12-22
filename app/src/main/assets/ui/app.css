@@ -1,3 +1,5 @@
+/* Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+ * SPDX-License-Identifier: Apache-2.0 */
 /* Dapped Up. Takes its colors, space and radius from design/tokens.css and nothing else.
    House rules kept here: no shadows, no gradients, sentence case, words instead of icons, left aligned.
    Radius says what a thing is: 0 for records, 3px for things you press, 6px for containers.

@@ -1,3 +1,5 @@
+/* Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+ * SPDX-License-Identifier: Apache-2.0 */
 /* Dapped Up's screen. The tap itself is native (CardService.java); this page draws the cards and
  * tells the phone which one is live. `Phone` is the bridge from MainActivity.java. Opened in an
  * ordinary browser, a small stand-in takes its place, so the screens can be worked on without a phone. */

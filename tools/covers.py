@@ -1,3 +1,5 @@
+# Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+# SPDX-License-Identifier: Apache-2.0
 """Draws the covers the blank cards start with, from the same hands and arms as the logo.
 
     python tools/covers.py          (needs shapely)

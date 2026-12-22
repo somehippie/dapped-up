@@ -41,7 +41,9 @@ animation from one set of numbers, so change it there and nothing can drift apar
 - **Yours carries the likeness.** It has a wrist, stepped fingertips and a thumb you can see.
 - **Theirs stays plain.** Four rounded bars fold over the top, kept short because a closed grip hides most of a
   finger, and just the tip of the thumb hooks over beside yours. Drawn in full, it crowded the picture.
-- **The arms are nearly as wide as the four fingers.** Thinner ones look frail.
+- **Their four fingers span a little less than your hand.** At the same width they look wider, because they're
+  in front and in bars.
+- **The arms are nearly as wide as the hands.** Thinner ones look frail.
 - **Two people, two colours.** Yours is the plain one, theirs is the app's green, the same by day and by night.
   Never skin tones: it's anyone.
 - **The beats:** open hands swing in, clap at 110 ms, clasp by 240, one short pull, done at 530. Quick enough

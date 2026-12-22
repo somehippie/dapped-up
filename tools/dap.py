@@ -15,7 +15,7 @@ theirs, up and to the left. The arms make an up arrow.
 import math
 import pathlib
 
-from shapely.affinity import affine_transform, translate
+from shapely.affinity import affine_transform, scale, translate
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -29,6 +29,7 @@ GAP = 2.1             # the clear line between any two things
 STEP = 7              # from one of their fingers to the next. What the gap leaves is the finger
 THEIRS = -11.6        # their arm crosses yours here
 TOP, REACH = 15.95, 4.6       # their fingers stand a little above your hand and come down to here. A grip hides the rest
+SNUG = .86            # then all four are drawn this much smaller. At full size they look wider than your hand
 ELBOW = 62
 
 
@@ -77,7 +78,7 @@ ROWS = (-9.7, -3.24, 3.24, 9.7)               # little finger to index, across y
 TIPS = (17.8, 21.0, 21.9, 20.8)
 ROUND = 3.25                                  # half a fingertip
 SLITS = (6.0, 6.5, 5.2)                       # how far the lines between your fingers come in
-FOREARM = 12                                  # half an arm. It's nearly as wide as the four fingers, or it looks frail
+FOREARM = 12                                  # half an arm. It's nearly as wide as your hand, or it looks frail
 
 palm = outline(
     top=[(-75, 12), (-60, 12), (-45, 12), (-30, 11.2), (-15, 11.8), (0, 12.75), (10, 12.95)],
@@ -98,7 +99,9 @@ def between():
 def their_grip(gap=GAP):
     """Their four fingers, little one first, then the tip of their thumb."""
     r = (STEP - gap) / 2
-    return [pill(x, TOP - r, x, REACH, r) for x in (THEIRS + STEP * (i - 1.5) for i in range(4))] + [pill(14.7, 16.2, 13.6, 13.4, r)]
+    four = [pill(x, TOP - r, x, REACH, r) for x in (THEIRS + STEP * (i - 1.5) for i in range(4))]
+    corner = (THEIRS + 2 * STEP - gap / 2, ROWS[-1] + ROUND)     # they shrink toward here, so the first one still hugs your thumb
+    return [scale(f, SNUG, SNUG, origin=corner) for f in four] + [pill(14.7, 16.2, 13.6, 13.4, r)]
 
 
 def mark(gap=GAP):
@@ -167,17 +170,18 @@ def close_by(start, end="none", by=GRIP):
     return [(0, f"transform:{start}", None), (CLAP, f"transform:{start}", SETTLE), (by, f"transform:{end}", None)]
 
 
-def fold(late, room=0):
+def fold(late, half, room=0):
     """Comes over the top of your hand, rounded tip first, once the open finger behind has gone.
 
-    `room` is how far the clear line round a finger keeps ahead of it."""
-    a, r = CLAP + 40 + late, (STEP - GAP) / 2 + room
+    `half` is half its width, and `room` is how far the clear line round it keeps ahead of it."""
+    a, r = CLAP + 40 + late, half + room
     away, there = (f"clip-path:inset(calc({top} - {room:g}px) {-room:g}px {-room:g}px {-room:g}px round {r:g}px) fill-box" for top in ("100%", "0%"))
     return [(0, f"opacity:0;{away}", None), (a, f"opacity:0;{away}", None), (a + 1, f"opacity:1;{away}", SETTLE),
             (a + 74, f"opacity:1;{there}", None), (a + 75, "opacity:1;clip-path:none", None)]
 
 
 ORDER = (12, 8, 4, 0, 15)          # index finger first, thumb last
+HALF = [(STEP - GAP) / 2 * k for k in (SNUG, SNUG, SNUG, SNUG, 1)]
 MOVES = {
     "you": [(0, "transform:rotate(34deg)", SWING), (CLAP, "transform:rotate(-2deg)", LAND), (190, "transform:none", None)],
     "them": [(0, "transform:rotate(-34deg)", SWING), (CLAP, "transform:rotate(2deg)", LAND), (190, "transform:none", None)],
@@ -185,8 +189,8 @@ MOVES = {
     "slits": close_by("scaleX(1.4)"),
     "thumb": close_by("translate({}px,{}px)".format(*OPEN_THUMB)),
     "reach": close_by("none", AWAY, CLAP + 60),
-    **{f"e{i}": fold(late, GAP) for i, late in enumerate(ORDER)},     # the clear line round each finger
-    **{f"f{i}": fold(late) for i, late in enumerate(ORDER)},          # the finger itself
+    **{f"e{i}": fold(late, half, GAP) for i, (late, half) in enumerate(zip(ORDER, HALF))},     # the clear line round each finger
+    **{f"f{i}": fold(late, half) for i, (late, half) in enumerate(zip(ORDER, HALF))},          # the finger itself
     "pull": [(0, "transform:none", None), (GRIP - 10, "transform:none", SETTLE), (335, "transform:translate(-4px,-4px)", SETTLE), (DONE, "transform:none", None)],
     "snap": [(0, "opacity:0;transform:scale(.7)", None), (CLAP - 1, "opacity:0;transform:scale(.7)", None), (CLAP, "opacity:1;transform:scale(.8)", LAND),
              (275, "opacity:1;transform:none", None), (400, "opacity:0;transform:scale(1.06)", None)],

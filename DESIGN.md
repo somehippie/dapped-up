@@ -18,7 +18,7 @@ follows from that.
 | Say where it goes | The plain address is printed under the code. No shorteners, no tracking links. On your own view it opens the page. | `ui-test` |
 | The code comes first | Near-black on white in both themes, four clear squares on every side, nothing drawn on it, whole pixels per square. | `ui-test`, `scan-test` |
 | Confirm with touch, motion and words | A double buzz, two hands dapping and the name of the card, only after the other phone has read the last byte. Then say what happens next. It stays six seconds, because you're looking at their phone first. | `TapTest`, `ui-test` |
-| The dap never gets in the way | It covers the top of the screen and never the code, and it can't be pressed. | `ui-test` |
+| The dap never gets in the way | It covers the top of the screen and never the code, and it can't be pressed. On somebody's website it's gone in two and a half seconds, and only people who tapped see it. | `ui-test` |
 | Never claim more than happened | The dap means read. The one in Help says it's an example. Texts and emails open ready to send, and nothing says "Sent". | `ui-test` |
 | A license travels with the card | On screen, in the full-screen view, and in every text, email and share. Never under 14px, never cut off. | `ui-test` |
 | Explain what to do, not what went wrong | "US numbers have 10 digits. This one has 9." | `ui-test` |

@@ -1,7 +1,7 @@
 """Draws the dap: your hand and theirs, clasped.
 
-The logo, the launcher and quick settings icons, the animation in the app and the one in the README all
-come from the numbers here, so they can't drift apart.
+The logo, the launcher and quick settings icons, and the animations in the app, in the README and for your own
+website all come from the numbers here, so they can't drift apart.
 
     python tools/dap.py          (needs shapely)
 
@@ -205,11 +205,11 @@ def keyframes(total):
     return css
 
 
-def drawing(k, middle, cy, height):
+def drawing(k, middle, cy, height, fine=.006):
     """The clasp in layers that can move. Here the gaps are strokes in the color behind it."""
     def d(shape):
         return "".join("M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in list(p.exterior.coords)[:-1]) + "Z"
-                       for p in getattr(shape.simplify(.006), "geoms", [shape.simplify(.006)]))
+                       for p in getattr(shape.simplify(fine), "geoms", [shape.simplify(fine)]))
     edge = lambda s, move="": f'<path class="{f"edge {move}".strip()}" d="{d(s)}"/>'
     part = lambda who, s, move="": f'<path class="{f"{who} {move}".strip()}" d="{d(s)}"/>'
     group = lambda name, inside: f'<g class="dap-{name}">{inside}</g>'
@@ -255,6 +255,70 @@ def motion():
     (ROOT / "docs/dap.svg").write_text(svg[:start] + f'<style>{style}</style><rect width="360" height="210" rx="6" fill="{TILE}"/>' + svg[start:] + "\n")
 
 
+# ---- on their phone ----
+
+PAGE = """/* Dapped Up, on their phone. When somebody opens your page from a tap, two hands dap across the top of it for
+ * about two seconds, and then they have your page. Put this file on your site, add it to the page, and give the
+ * card `dap: true` in cards.js.
+ *
+ *   <script src="dapped-up.js" defer></script>
+ *
+ * A tap opens the page with #dap on the end of the address, and that's all this looks for. Somebody who scans the
+ * code, or gets a text, sees the page as it always was. To change the words, put data-title or data-words on the
+ * script tag.
+ *
+ * Drawn by tools/dap.py in https://github.com/somehippie/dapped-up. MIT License. */
+(function () {
+  "use strict";
+  if (location.hash !== "#dap") return;
+  /* Take it off the address straight away, so a reload or a copied link doesn't dap again. */
+  try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) { /* some previews refuse */ }
+  var tag = document.currentScript;
+  function words(name, usual) { return tag && tag.getAttribute("data-" + name) || usual; }
+  var title = words("title", "Dapped up"), line = words("words", "Good meeting you.");
+
+  function dap() {
+    var host = document.createElement("div"), inside = host.attachShadow({ mode: "open" });   // so neither can restyle the other
+    host.setAttribute("aria-hidden", "true");
+    inside.innerHTML = '<style>@STYLE@</style><div class="panel on"><div class="words"><b></b><span></span></div>@DRAWING@</div>';
+    inside.querySelector("b").textContent = title;
+    inside.querySelector("span").textContent = line;
+    document.body.append(host);
+    setTimeout(function () { host.remove(); }, @GONE@);
+  }
+  /* Once the page is really in front of them. A phone takes a moment to bring the browser up. */
+  function whenSeen() {
+    if (document.visibilityState === "visible") return setTimeout(dap, 250);
+    document.addEventListener("visibilitychange", function seen() {
+      if (document.visibilityState !== "visible") return;
+      document.removeEventListener("visibilitychange", seen);
+      setTimeout(dap, 250);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", whenSeen); else whenSeen();
+})();
+"""
+ARRIVES, STAYS, LEAVES = 180, 2300, 240      # it slides in, then the hands dap; how long it's there; how long it takes to go
+PANEL = f""":host{{all:initial;position:fixed;inset:0 0 auto;z-index:2147483647;pointer-events:none;font-family:inherit}}
+.panel{{--behind:#2f5644;--yours:#f2f3f1;--theirs:#8db9a2;display:flex;align-items:flex-end;justify-content:flex-end;overflow:hidden;box-sizing:border-box;
+padding:calc(12px + env(safe-area-inset-top)) max(16px,50% - 224px) 0;background:var(--behind);color:var(--yours);-webkit-text-size-adjust:100%}}
+.words{{flex:1;align-self:flex-start;padding-bottom:16px}} b,span{{display:block}}
+b{{font-size:33px;line-height:1.1;font-weight:700;letter-spacing:-.01em}} span{{margin-top:8px;font-size:16px;line-height:1.35}}
+svg{{flex:none;display:block;width:min(236px,57vw);margin:0 -16px 0 -40px;overflow:visible}}
+"""
+
+
+def website():
+    """The same dap for a web page, with outlines a little coarser so it's quick to load."""
+    rules = "".join(f".on .dap-{n}{{animation:dap-{n} {DONE}ms linear {ARRIVES}ms both}}" for n in MOVES)
+    style = PANEL + LOOK + "@media (prefers-reduced-motion:no-preference){" + rules + f".panel{{animation:in {ARRIVES}ms ease-out both,out {LEAVES}ms ease-in {STAYS}ms forwards}}}}" \
+        + "@keyframes in{from{transform:translateY(-100%)}}@keyframes out{to{transform:translateY(-100%)}}" + keyframes(DONE)
+    text = PAGE.replace("@STYLE@", style.replace("\n", "")).replace("@DRAWING@", drawing(2.1, 118, 104, 187, .02)).replace("@GONE@", str(STAYS + LEAVES))
+    (ROOT / "web").mkdir(exist_ok=True)
+    (ROOT / "web/dapped-up.js").write_text(text)
+
+
 if __name__ == "__main__":
     icons()
     motion()
+    website()

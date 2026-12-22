@@ -77,6 +77,19 @@ meeting you. Here's my card:" and then the link.
 
 Colors, for the whole app, are in `app/src/main/assets/ui/design/tokens.css`.
 
+### Have your page dap them back
+
+A tap can only hand over a link. Their phone shows its own plain banner for it, and nothing you do changes that.
+But when the link is your own website, the page can play the dap as it opens. Put
+[`web/dapped-up.js`](web/dapped-up.js) on your site, add this to the page, and give the card `dap: true`:
+
+```html
+<script src="dapped-up.js" defer></script>
+```
+
+Two hands dap across the top for about two seconds, and then they have your page. Only people who arrive by tap
+see it. A page you can't add a script to, like a Linktree, opens as it always does.
+
 ### Updating it later
 
 GitHub signs each build with a new throwaway key, and Android won't install one over another. Remove the old app
@@ -180,6 +193,7 @@ node tools/shots.mjs shots && python tools/scan-test.py shots        # do your c
 | `app/src/main/assets/ui/cards/` | **Yours:** the words, links and pictures |
 | `app/src/main/assets/ui/` | Everything else you see. It's a web page inside the app, so most changes need no Android knowledge. |
 | `app/src/main/java/` | `Type4Tag`, `NdefUri` and `CardService` answer the tap. `MainActivity` is the screen and everything the page asks the phone to do. |
+| `web/dapped-up.js` | For your own website: plays the dap when somebody arrives by tap |
 | `tools/` | `dap.py` draws the logo, the icons and the animations; `covers.py` draws the blank cards' covers. The tests and the offline build are here too. |
 | `signing/` (ignored) | Your signing key |
 

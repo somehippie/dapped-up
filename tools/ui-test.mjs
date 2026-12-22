@@ -1,3 +1,5 @@
+/* Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+ * SPDX-License-Identifier: Apache-2.0 */
 /* Drives the page in Chrome with a stand-in for the phone that records what it's asked to do.
  * Checks behavior, layout and accessibility on several phone sizes, in both themes and at large text.
  *

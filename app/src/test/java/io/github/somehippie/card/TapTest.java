@@ -1,3 +1,6 @@
+// Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+// SPDX-License-Identifier: Apache-2.0
+
 package io.github.somehippie.card;
 
 import static org.junit.Assert.assertArrayEquals;

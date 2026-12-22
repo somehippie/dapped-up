@@ -8,7 +8,9 @@
  * code, or gets a text, sees the page as it always was. To change the words, put data-title or data-words on the
  * script tag.
  *
- * Drawn by tools/dap.py in https://github.com/somehippie/dapped-up. MIT License. */
+ * Drawn by tools/dap.py in https://github.com/somehippie/dapped-up
+ * Copyright 2026 Paolo Bonaccorsi (somehippie)
+ * SPDX-License-Identifier: Apache-2.0 */
 (function () {
   "use strict";
   if (location.hash !== "#dap") return;

@@ -1,3 +1,5 @@
+# Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+# SPDX-License-Identifier: Apache-2.0
 """Scans the codes off real screenshots, the way a phone camera would meet them.
 
   node tools/shots.mjs /tmp/shots && python tools/scan-test.py /tmp/shots        your own cards

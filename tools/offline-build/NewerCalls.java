@@ -1,3 +1,6 @@
+// Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+// SPDX-License-Identifier: Apache-2.0
+
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ClassWriter;

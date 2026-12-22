@@ -1,3 +1,5 @@
+/* Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+ * SPDX-License-Identifier: Apache-2.0 */
 /* Pictures of every screen at a Pixel 9's size, to look at after a change.
  *   node tools/shots.mjs out-folder [light|dark] [--cards folder]     the app's own cards unless you name a folder
  *   node tools/shots.mjs --readme --cards folder                      redraws docs/screens.png from filled-in cards

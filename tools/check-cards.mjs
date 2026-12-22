@@ -1,3 +1,5 @@
+/* Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+ * SPDX-License-Identifier: Apache-2.0 */
 /* Reads cards.js the way the app does and says, in plain words, what to fix. GitHub runs it before it builds
  * anything, and shows each problem on the line it's about.
  *

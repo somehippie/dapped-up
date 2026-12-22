@@ -1,3 +1,5 @@
+/* Copyright 2026 Paolo Bonaccorsi (somehippie), https://github.com/somehippie/dapped-up
+ * SPDX-License-Identifier: Apache-2.0 */
 /* Serves the app's page to a browser on this computer, with any folder of cards in place of the app's own. */
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";

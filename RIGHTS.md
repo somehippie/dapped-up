@@ -1,4 +1,4 @@
-# What the MIT License doesn't cover
+# What the license doesn't cover
 
 [LICENSE](LICENSE) covers everything in this repository except the following.
 

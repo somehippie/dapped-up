@@ -51,7 +51,7 @@ def limb(*points):
 
 
 def outline(top, low):
-    return Polygon(spline(top) + spline(low)[::-1]).buffer(0)
+    return Polygon(spline(top, 40) + spline(low, 40)[::-1]).buffer(0)
 
 
 def pill(x0, y0, x1, y1, r):
@@ -77,11 +77,11 @@ ROWS = (-9.7, -3.24, 3.24, 9.7)               # little finger to index, across y
 TIPS = (17.8, 21.0, 21.9, 20.8)
 ROUND = 3.25                                  # half a fingertip
 SLITS = (6.0, 6.5, 5.2)                       # how far the lines between your fingers come in
-FOREARM = 8.6                                 # half as wide as the hand, near enough
+FOREARM = 12                                  # half an arm. It's nearly as wide as the four fingers, or it looks frail
 
 palm = outline(
-    top=[(-67, 8.6), (-38, 8.6), (-29, 8.5), (-20, 8.9), (-11.2, 10.3), (-3.3, 11.8), (4.5, 12.7), (10, 12.95)],
-    low=[(-67, -8.6), (-38, -8.6), (-29, -8.5), (-22.3, -9.4), (-15.6, -11.8), (-8.9, -12.95), (0, -12.95), (10, -12.95)])
+    top=[(-75, 12), (-60, 12), (-45, 12), (-30, 11.2), (-15, 11.8), (0, 12.75), (10, 12.95)],
+    low=[(-75, -12), (-60, -12), (-45, -12), (-30, -11.2), (-15, -12.4), (0, -12.95), (10, -12.95)])
 fingers = fill_corners(unary_union([pill(0, y, x, y, ROUND) for x, y in zip(TIPS, ROWS)]), .25)
 thumb = limb((3.0, 3, 4.6), (5.7, 10.5, 4.1), (5.7, 16.6, 3.4), (5.1, 18.1, 3.25))
 your_arm = unary_union([box(-130, -FOREARM, -60, FOREARM), palm])
@@ -111,7 +111,7 @@ def mark(gap=GAP):
 def path(shape, cx, cy, k=1.0, clip=None):
     """A shape on the turned grid as path data on an upright one."""
     m = affine_transform(shape, [k * TURN, -k * TURN, -k * TURN, -k * TURN, cx, cy])
-    m = (m.intersection(clip) if clip else m).simplify(.012)
+    m = (m.intersection(clip) if clip else m).simplify(.008)
     out = ""
     for p in getattr(m, "geoms", [m]):
         for ring in [p.exterior, *p.interiors]:
@@ -205,7 +205,7 @@ def drawing(k, middle, cy, height):
     """The clasp in layers that can move. Here the gaps are strokes in the colour behind it."""
     def d(shape):
         return "".join("M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in list(p.exterior.coords)[:-1]) + "Z"
-                       for p in getattr(shape.simplify(.015), "geoms", [shape.simplify(.015)]))
+                       for p in getattr(shape.simplify(.006), "geoms", [shape.simplify(.006)]))
     edge = lambda s, move="": f'<path class="{f"edge {move}".strip()}" d="{d(s)}"/>'
     part = lambda who, s, move="": f'<path class="{f"{who} {move}".strip()}" d="{d(s)}"/>'
     group = lambda name, inside: f'<g class="dap-{name}">{inside}</g>'

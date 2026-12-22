@@ -23,7 +23,7 @@ const fakePhone = (state) => {
     text: call("text", state.canText !== false), email: call("email", true), open: call("open"), share: call("share"), nfcSettings: call("nfcSettings"),
     overlay: call("overlay"), bright: call("bright"), keyboard: call("keyboard"), buzz: call("buzz"), addTile: call("addTile") };
 };
-const base = { edits: {}, active: null, nfc: "on", theme: "light", tile: true, model: "Pixel 9", version: "1.6" };
+const base = { edits: {}, active: null, nfc: "on", theme: "light", tile: true, model: "Pixel 9", version: "1.7" };
 
 const browser = await chromium.launch({ executablePath: chrome, args: ["--disable-background-networking", "--disable-component-update", "--disable-sync", "--no-first-run"] });
 async function open(state = {}, { w = 412, h = 847, dpr = 2.625, text = 1 } = {}) {

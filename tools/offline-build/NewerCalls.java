@@ -26,6 +26,7 @@ public final class NewerCalls implements Opcodes {
     static {
         ADD.put("android/app/Activity", new String[] {"getOnBackInvokedDispatcher()Landroid/window/OnBackInvokedDispatcher;"});
         ADD.put("android/content/Context", new String[] {"getMainExecutor()Ljava/util/concurrent/Executor;"});
+        ADD.put("android/graphics/drawable/Icon", new String[] {"static createWithAdaptiveBitmap(Landroid/graphics/Bitmap;)Landroid/graphics/drawable/Icon;"});
         ADD.put("android/nfc/NfcAdapter", new String[] {
             "setDiscoveryTechnology(Landroid/app/Activity;II)V", "resetDiscoveryTechnology(Landroid/app/Activity;)V",
             "FLAG_READER_DISABLE=0", "FLAG_LISTEN_KEEP=-2147483648"});
@@ -61,8 +62,9 @@ public final class NewerCalls implements Opcodes {
                     if (a.startsWith("inner:")) {
                         super.visitInnerClass("android/view/WindowInsets$Type", "android/view/WindowInsets", "Type", ACC_PUBLIC | ACC_STATIC | ACC_FINAL);
                     } else if (a.contains("(")) {
+                        boolean fixed = a.startsWith("static ");
                         int p = a.indexOf('(');
-                        method(this.cv, ACC_PUBLIC, a.substring(0, p), a.substring(p));
+                        method(this.cv, fixed ? ACC_PUBLIC | ACC_STATIC : ACC_PUBLIC, a.substring(fixed ? 7 : 0, p), a.substring(p));
                     } else if (a.contains("=")) {
                         String[] kv = a.split("=");
                         super.visitField(ACC_PUBLIC | ACC_STATIC | ACC_FINAL, kv[0], "I", null, Integer.valueOf(kv[1])).visitEnd();

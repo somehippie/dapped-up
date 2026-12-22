@@ -10,33 +10,64 @@
   var saved = JSON.parse(phone.load());
   var edits = saved.edits || {};
   var active = null;          // id of the live card
+  var editing = null;         // id of the card in the Edit panel
   var open = null;            // id of the open panel
   var cameFrom = null;        // what to focus again when the panel closes
 
-  /* ---- cards: what ships in cards.js, with your edits on top ---- */
+  /* ---- cards: what's in cards/cards.js, with your edits on top ---- */
 
+  function withHttps(url) { return url && !/^[a-z]+:/i.test(url) ? "https://" + url : url || ""; }
+  window.CARDS.forEach(function (c) { c.url = withHttps(c.url); });
+  function shipped(id) { return window.CARDS.filter(function (c) { return c.id === id; })[0]; }
+  /* A card with no link is a blank, there to be filled in on the phone. Its words are only prompts, so once it's
+     filled in none of them carry over but the tab's name. Nobody should be handed a card for "Your name". */
+  function withEdits(base) {
+    var mine = edits[base.id], c = base;
+    if (!base.url && mine) c = { id: base.id, tab: base.tab, cover: base.cover, mark: base.mark, type: base.type };
+    c = Object.assign({}, c, mine);
+    if (c.url !== base.url) c.dap = false;       // that was about the page it used to open
+    if (typeof c.license === "string") c.license = [{ label: "License", name: c.name, number: c.license }];
+    return c;
+  }
+  function filled(c) { return Boolean(c.url); }
+  function blank() { return window.CARDS.map(withEdits).filter(function (c) { return !filled(c); })[0]; }
+  /* The cards there are to share. With none yet, the first blank, so there's something to fill in. */
   function cards() {
-    return window.CARDS.map(function (c) { return Object.assign({}, c, edits[c.id]); });
+    var all = window.CARDS.map(withEdits), ready = all.filter(filled);
+    return ready.length ? ready : all.slice(0, 1);
   }
   function card(id) {
     return cards().filter(function (c) { return c.id === (id || active); })[0] || cards()[0];
   }
+  /* A card's own words for a message, or these. They say who it's from, because a stranger's number is easy to ignore. */
+  function words(c, field) {
+    return c[field] || {
+      text: "Hi, it's " + c.name + ". Good meeting you. Here's my card:",
+      subject: c.name + ": good meeting you",
+      email: "Hi,\n\nGood meeting you. Here's my card:",
+      sign: [c.name, c.second].filter(Boolean).join("\n")
+    }[field];
+  }
+  function picture(name) { return name ? "cards/" + name : ""; }
+  /* A page that can play the dap (`dap: true`) is told when somebody arrives by tap. The code keeps the plain link. */
+  function tapLink(c) { return c.dap && c.url.indexOf("#") < 0 ? c.url + "#dap" : c.url; }
   function shortLink(url) { return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""); }
-  function licenceLines(l) {
-    return l.holder + ", " + l.number + "\nResponsible broker: " + l.broker + ", " + l.brokerNumber;
+  /* The first line is you, so it goes without its label. */
+  function licenseLines(all) {
+    return all.map(function (l, i) { return (i ? l.label + ": " : "") + l.name + ", " + l.number; }).join("\n");
   }
   /* The link goes last and alone on its line: that's where Messages turns it into a preview. */
-  function textMessage(c, words) {
-    return [words.trim(), c.licence && licenceLines(c.licence), c.url].filter(Boolean).join("\n");
+  function textMessage(c, body) {
+    return [body.trim(), c.license && licenseLines(c.license), c.url].filter(Boolean).join("\n");
   }
-  function emailMessage(c, words) {
-    return [words.trim(), c.url, c.sign, c.licence && licenceLines(c.licence)].filter(Boolean).join("\n\n");
+  function emailMessage(c, body) {
+    return [body.trim(), c.url, words(c, "sign"), c.license && licenseLines(c.license)].filter(Boolean).join("\n\n");
   }
 
-  /* What the message box doesn't show. Only here, a licence number is kept whole when the line wraps. */
+  /* What the message box doesn't show. Only here, a license number is kept whole when the line wraps. */
   function added(c, message) {
-    [c.licence && c.licence.number, c.licence && c.licence.brokerNumber].filter(Boolean).forEach(function (n) {
-      message = message.replace(n, n.replace(/ /g, "\u00a0"));
+    (c.license || []).forEach(function (l) {
+      message = message.replace(l.number, l.number.replace(/ /g, "\u00a0"));
     });
     return "Added at the end:\n" + message.trim();
   }
@@ -96,21 +127,26 @@
     }
     return el;
   }
-  function licenceNode(l) {
-    if (!l) return null;
-    var cell = function (label, value, number) {
-      return node("div", {}, null, node("dt", { text: label }),
-        node("dd", {}, null, document.createTextNode(value + ", "), node("span", { class: "num", text: number })));
-    };
-    return node("dl", { class: "licence" }, null,
-      cell("Salesperson", l.holder, l.number), cell("Responsible broker", l.broker, l.brokerNumber));
+  function licenseNode(all) {
+    if (!all) return null;
+    var block = node("dl", { class: "license" });
+    all.forEach(function (l) {
+      block.append(node("div", {}, null, node("dt", { text: l.label }),
+        node("dd", {}, null, document.createTextNode(l.name + ", "), node("span", { class: "num", text: l.number }))));
+    });
+    return block;
   }
-  function lineNode(words) {
-    var parts = words.split("\n"), answer = parts.length > 1 ? parts.pop() : "";
+  function lineNode(line) {
+    var parts = line.split("\n"), answer = parts.length > 1 ? parts.pop() : "";
     return node("p", { class: "line" }, null, document.createTextNode(parts.join(" ")), answer && node("span", { class: "answer", text: answer }));
   }
   /* One card, as you see it (`mine`) or as a client does, full screen. */
   function face(c, mine) {
+    var top = [
+      node("div", { class: "cover" }, null, c.cover && node("img", { src: picture(c.cover), alt: "" })),
+      node("div", { class: "who" }, null, node("h2", { class: "name", text: c.name }), c.second && node("p", { class: "second", text: c.second }), c.line && lineNode(c.line))
+    ];
+    if (!filled(c)) return top.concat(node("div", { class: "plate empty" }, null, node("p", { text: "Your code goes here once the card has a link." })));
     var svg = node("svg", { class: "code", role: "img", "aria-label": "Code for " + shortLink(c.url) }, SVG);
     drawCode(svg, c.url);
     var plate = node(mine ? "button" : "div", { class: "plate" }, null, svg);
@@ -118,26 +154,29 @@
       plate.setAttribute("aria-label", c.tab + " QR code, full screen");
       plate.addEventListener("click", function () { openPanel("client", plate); });
     }
-    return [
-      node("div", { class: "cover" }, null, node("img", { src: c.cover, alt: "" })),
-      node("div", { class: "who" }, null, node("h2", { class: "name", text: c.name }), c.second && node("p", { class: "second", text: c.second }), lineNode(c.line)),
-      plate, !mine && node("p", { class: "how", text: "Point your camera at the code." }), addressNode(c.url, mine), licenceNode(c.licence)
-    ].filter(Boolean);
+    return top.concat([
+      plate, !mine && node("p", { class: "how", text: "Point your camera at the code." }), addressNode(c.url, mine), licenseNode(c.license)
+    ].filter(Boolean));
   }
 
   function render() {
-    var track = $("track"), tabs = $("tabs");
+    var track = $("track"), tabs = $("tabs"), all = cards(), ready = all.filter(filled);
     track.replaceChildren(); tabs.replaceChildren();
-    cards().forEach(function (c) {
-      var el = node("article", { class: "card", "data-id": c.id, "data-flavor": c.flavor, "aria-label": c.tab });
+    all.forEach(function (c) {
+      var el = node("article", { class: "card", "data-id": c.id, "data-type": c.type || "", "aria-label": c.tab });
       el.append.apply(el, face(c, true));
       track.append(el);
       var tab = node("button", { class: "tab", "data-id": c.id, "aria-pressed": "false", text: c.tab });
       tab.addEventListener("click", function () { show(c.id, true); });
       tabs.append(tab);
     });
+    tabs.hidden = all.length < 2;          // nothing to choose between
+    $("actions").hidden = !ready.length;   // nor anything to send yet
+    $("start").hidden = ready.length > 0;
     fitCodes();
-    phone.sync(JSON.stringify(cards().map(function (c) { return { id: c.id, tab: c.tab, url: c.url }; })));
+    drawStatus();
+    /* The phone answers taps from this list, so a card without a link never gets that far. */
+    phone.sync(JSON.stringify(ready.map(function (c) { return { id: c.id, tab: c.tab, url: c.url, tap: tapLink(c), picture: c.mark || c.cover || "" }; })));
   }
 
   /* ---- switching: whichever card is centred is the one a tap shares ---- */
@@ -181,16 +220,16 @@
 
   /* ---- panels ---- */
 
-  function openPanel(id, from) {
-    var c = card();
+  function openPanel(id, from, cardId) {
+    var c = cardId ? withEdits(shipped(cardId)) : card(), art = picture(c.mark || c.cover);
     cameFrom = from || document.activeElement;
     open = id;
     var el = $(id);
-    el.querySelectorAll("[data-mark]").forEach(function (m) { m.src = c.mark; });
+    el.querySelectorAll("[data-mark]").forEach(function (m) { m.hidden = !art; if (art) m.src = art; });
     el.querySelectorAll("[data-tab]").forEach(function (t) { t.textContent = c.tab; });
     if (id === "client") fillClient(c);
-    if (id === "text") { $("text-body").value = c.text; $("text").querySelector("[data-added]").textContent = added(c, textMessage(c, "")); }
-    if (id === "email") { $("email-body").value = c.email; $("email").querySelector("[data-added]").textContent = added(c, emailMessage(c, "")); }
+    if (id === "text") { $("text-body").value = words(c, "text"); $("text").querySelector("[data-added]").textContent = added(c, textMessage(c, "")); }
+    if (id === "email") { $("email-body").value = words(c, "email"); $("email").querySelector("[data-added]").textContent = added(c, emailMessage(c, "")); }
     if (id === "edit") fillEdit(c);
     $("home").inert = true;
     el.hidden = false;
@@ -207,7 +246,7 @@
     if (open === "client") phone.bright(false);
     /* The next person shouldn't see the last person's number. */
     ["number", "address"].forEach(function (f) { $(f).value = ""; fault(f, ""); });
-    fault("e-url", "", "url-error");
+    fault("e-url", "", "url-error"); fault("e-name", "", "name-error");
     $(open).hidden = true;
     open = null;
     $("home").inert = false;
@@ -225,7 +264,7 @@
 
   function fillClient(c) {
     var el = $("client");
-    el.dataset.flavor = c.flavor;
+    el.dataset.type = c.type || "";
     var done = node("button", { class: "btn btn-secondary", "data-close": "", text: "Done" });
     el.replaceChildren.apply(el, face(c, false).concat(node("div", { class: "foot" }, null, done)));
   }
@@ -279,44 +318,72 @@
     if (!to) return fault("address", "Type their email address first.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) return fault("address", "Check the address. It needs an @ and an ending like .com.");
     var c = card();
-    if (phone.email(to, c.subject, emailMessage(c, $("email-body").value))) closePanel();
+    if (phone.email(to, words(c, "subject"), emailMessage(c, $("email-body").value))) closePanel();
     else fault("address", "No email app opened. Set one up on this phone first.");
   });
   $("share").addEventListener("click", function () {
     var c = card();
-    phone.share(c.name, c.licence ? licenceLines(c.licence) + "\n" + c.url : c.url);
+    phone.share(c.name, c.license ? licenseLines(c.license) + "\n" + c.url : c.url);
   });
 
   /* ---- editing ---- */
 
   var FIELDS = ["url", "tab", "name", "second", "line", "text", "subject", "email", "sign"];
+  var MESSAGES = ["text", "subject", "email", "sign"];
+  var sure = false;           // pressed Remove once already
   function fillEdit(c) {
-    var form = $("edit-form");
-    FIELDS.forEach(function (f) { form.elements[f].value = c[f] || ""; });
-    $("edit-note").textContent = c.licence
-      ? "The link and your licence lines are added to every text and email, so you can't lose them by editing."
-      : "The link is added to every text and email, so you can't lose it by editing.";
+    var form = $("edit-form"), base = shipped(c.id), spare = blank();
+    editing = c.id;
+    sure = false;
+    $("edit-h").textContent = filled(c) ? "Edit this card" : "Make this card yours";
+    /* A blank's words show as prompts, never as something already typed. */
+    FIELDS.forEach(function (f) { form.elements[f].value = filled(c) || f === "tab" ? c[f] || "" : ""; });
+    if (!base.url) ["name", "second", "line"].forEach(function (f) { form.elements[f].placeholder = base[f] || ""; });
+    promptMessages();
+    $("edit-note").textContent = (c.license
+      ? "The link and your license lines are added to every text and email, so you can't lose them by editing."
+      : "The link is added to every text and email, so you can't lose it by editing.")
+      + (MESSAGES.some(function (f) { return !c[f]; }) ? " Leave a message empty to use the words shown." : "");
+    $("another").hidden = !spare || spare.id === c.id;
     $("reset").hidden = !edits[c.id];
+    $("reset").textContent = base.url ? "Undo all my edits to this card" : "Remove this card";
   }
-  $("edit-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var form = this, base = window.CARDS.filter(function (c) { return c.id === active; })[0], changed = {};
-    var url = form.elements.url.value.trim();
-    if (url && !/^[a-z]+:/i.test(url)) url = "https://" + url;
+  /* An empty message box shows the words that will go out, and they follow the name as it's typed. */
+  function promptMessages() {
+    var form = $("edit-form"), name = form.elements.name.value.trim() || form.elements.name.placeholder;
+    MESSAGES.forEach(function (f) { form.elements[f].placeholder = words({ name: name, second: form.elements.second.value.trim() }, f); });
+  }
+  ["e-name", "e-second"].forEach(function (id) { $(id).addEventListener("input", promptMessages); });
+  [["e-url", "url-error"], ["e-name", "name-error"]].forEach(function (f) {
+    $(f[0]).addEventListener("input", function () { if (!$(f[1]).hidden) fault(f[0], "", f[1]); });
+  });
+
+  $("edit-form").addEventListener("submit", function (e) { e.preventDefault(); saveEdits(); });
+  $("another").addEventListener("click", function () { if (saveEdits()) openPanel("edit", null, blank().id); });
+  function saveEdits() {
+    var form = $("edit-form"), base = shipped(editing), changed = {};
+    var url = withHttps(form.elements.url.value.trim());
+    if (!url) return fault("e-url", "Add the link this card should open.", "url-error");
     if (!/^https:\/\/[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/i.test(url)) return fault("e-url", "Check the link. It should look like https://example.com.", "url-error");
     if (url.length > 200) return fault("e-url", "That link is too long to scan easily. Use one under 200 characters.", "url-error");
+    if (!base.url && !form.elements.name.value.trim()) return fault("e-name", "Add the name people should see.", "name-error");
     form.elements.url.value = url;
     FIELDS.forEach(function (f) {
-      var v = form.elements[f].value.trim();
-      if (v !== (base[f] || "") && (v || (f !== "tab" && f !== "name"))) changed[f] = v;
+      var v = form.elements[f].value.trim(), was = base.url || f === "tab" ? base[f] || "" : "";
+      if (v !== was && (v || (f !== "tab" && f !== "name"))) changed[f] = v;
     });
     keep(Object.keys(changed).length ? changed : null);
+    return true;
+  }
+  $("reset").addEventListener("click", function () {
+    /* Undoing brings back the card you built with. Removing brings back nothing, so it takes two presses. */
+    if (!shipped(editing).url && !sure) { sure = true; this.textContent = "Press again to remove it"; return; }
+    keep(null);
   });
-  $("reset").addEventListener("click", function () { keep(null); });
   function keep(changed) {
-    if (changed) edits[active] = changed; else delete edits[active];
+    if (changed) edits[editing] = changed; else delete edits[editing];
     phone.save(JSON.stringify(edits));
-    var id = active;
+    var id = card(editing).id;             // or the first card, if this one has just gone
     closePanel();
     active = null;
     render();
@@ -325,11 +392,13 @@
 
   /* ---- tapping ---- */
 
-  var sharedTimer;
-  function setNfc(state) {
-    $("ready").classList.toggle("is-off", state !== "on");
-    $("ready-text").textContent = state === "on" ? "Ready to tap" : state === "off" ? "NFC is off" : "This phone can't tap";
-    $("fix-nfc").hidden = state !== "off";
+  var sharedTimer, nfc = "none";
+  function setNfc(state) { nfc = state; drawStatus(); }
+  function drawStatus() {
+    var ready = filled(card());
+    $("ready").classList.toggle("is-off", !ready || nfc !== "on");
+    $("ready-text").textContent = !ready ? "Add your link to start" : nfc === "on" ? "Ready to tap" : nfc === "off" ? "NFC is off" : "This phone can't tap";
+    $("fix-nfc").hidden = !ready || nfc !== "off";
   }
   /* Two hands dap, and the words say what happens next. It stays up long enough to look back from their phone. */
   function dap(words) {
@@ -370,7 +439,7 @@
   if (/^Pixel 11/.test(saved.model || "")) document.querySelector("[data-spot]").textContent = "near its top edge";
   if (saved.version) $("version").textContent = "Version " + saved.version + ".";
   if (!saved.tile) { $("add-tile").hidden = true; $("tile-text").hidden = true; }
-  setNfc(saved.nfc);
+  nfc = saved.nfc;
   render();
   show(cards().some(function (c) { return c.id === saved.active; }) ? saved.active : cards()[0].id);
   new ResizeObserver(resettle).observe($("track"));

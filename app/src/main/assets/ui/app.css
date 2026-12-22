@@ -1,4 +1,4 @@
-/* Dapped Up. Reads only the design system's roles and its space and radius tokens (design/tokens.css).
+/* Dapped Up. Takes its colors, space and radius from design/tokens.css and nothing else.
    House rules kept here: no shadows, no gradients, sentence case, words instead of icons, left aligned.
    Radius says what a thing is: 0 for records, 3px for things you press, 6px for containers.
    One bend for Android: everything you press is at least 48px tall, not 44. */
@@ -16,15 +16,14 @@ button { cursor: pointer; }
 .spacer { flex: 1; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Small Tech's voice is width. */
-[data-flavor="st"] .name { font-stretch: 112%; }
+[data-type="wide"] .name { font-stretch: 112%; }
 
 /* ---- home ---- */
 .home { min-height: 100dvh; display: flex; flex-direction: column; }
 
 .status { display: flex; align-items: center; min-height: 48px; padding-inline: var(--space-4) var(--space-1); }
 .ready { display: flex; align-items: center; gap: var(--space-2); font-size: 15px; font-weight: 600; }
-/* The lamp is a knob from the Small Tech desk: filled when taps work, an empty ring when they don't. */
+/* The lamp: filled when taps work, an empty ring when they don't. */
 .lamp { width: 14px; height: 14px; flex: none; border-radius: var(--radius-knob); background: var(--accent); box-shadow: inset 0 0 0 2px var(--paper); outline: 1.5px solid var(--accent); }
 .is-off .lamp { background: transparent; outline-color: var(--ink-faint); }
 .quiet {
@@ -52,9 +51,9 @@ button { cursor: pointer; }
 .name { font-size: 27px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; text-wrap: balance; }
 .line { margin-top: var(--space-1); color: var(--ink-soft); font-size: 16px; line-height: 1.4; text-wrap: pretty; }
 .second { margin-top: 2px; font-size: 17px; line-height: 1.35; font-weight: 600; }
-/* The question sits softer and the answer in full ink, as on the Small Tech home page. */
+/* The question sits softer and the answer in full ink. */
 .line .answer { display: block; font-weight: 600; color: var(--ink); }
-[data-flavor="re"] .name { font-weight: 650; }
+[data-type="public"] .name { font-weight: 650; }
 
 /* The code: near-black on white in both themes, on a plate wider than the four clear squares scanners need.
    It takes spare height first, up to square, and the cover takes the rest. With very large text the page scrolls. */
@@ -63,20 +62,23 @@ button { cursor: pointer; }
   display: grid; place-items: center; background: #fff; border: 1px solid var(--rule); border-radius: var(--radius-md);
 }
 .code { display: block; fill: #17191b; shape-rendering: crispEdges; }
+/* A blank card: the place where the code will be, and nothing that could be scanned. */
+.plate.empty { background: none; border: 1px dashed var(--ink-faint); margin-bottom: var(--space-4); padding: var(--space-4); }
+.plate.empty p { max-width: 24ch; text-align: center; color: var(--ink-soft); text-wrap: balance; }
 .address { flex: none; min-height: 48px; padding: var(--space-2) var(--space-4); display: flex; align-items: center; font-size: 14px; line-height: 1.45; color: var(--ink-soft); overflow-wrap: anywhere; }
 button.address { width: 100%; background: none; border: 0; text-align: left; }
 button.address span { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
 button.address:active { color: var(--ink); }
 button.address:focus-visible { outline-offset: -4px; }
 
-/* The title block from the real estate site: square corners, solid ink rules, never under 14px.
-   Side by side when both fit; one above the other on a small phone or with large text. The ink shows
-   through the 1px gap, so the rule is right either way. These are licence details: they may never be cut off. */
-.licence { flex: none; margin: 0 var(--space-4) var(--space-4); display: flex; flex-wrap: wrap; gap: 1px; background: var(--ink); border: 1.5px solid var(--ink); border-radius: var(--radius-0); }
-.licence div { flex: 1 1 min-content; padding: var(--space-2) var(--space-3); background: var(--surface); }
-.licence dt { font-size: 14px; line-height: 1.4; color: var(--ink-faint); }
-.licence dd { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
-.licence .num { white-space: nowrap; }
+/* The license block: square corners, solid ink rules, never under 14px. Side by side when two fit; one above
+   the other on a small phone or with large text. The ink shows through the 1px gap, so the rule is right
+   either way. The law asks for these numbers, so they may never be cut off. */
+.license { flex: none; margin: 0 var(--space-4) var(--space-4); display: flex; flex-wrap: wrap; gap: 1px; background: var(--ink); border: 1.5px solid var(--ink); border-radius: var(--radius-0); }
+.license div { flex: 1 1 min-content; padding: var(--space-2) var(--space-3); background: var(--surface); }
+.license dt { font-size: 14px; line-height: 1.4; color: var(--ink-faint); }
+.license dd { margin: 0; font-size: 14px; line-height: 1.4; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
+.license .num { white-space: nowrap; }
 
 .controls { padding: var(--space-3) var(--space-4) var(--space-3); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 .tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border: 1px solid var(--ink-faint); border-radius: var(--radius-md); overflow: hidden; }
@@ -85,7 +87,7 @@ button.address:focus-visible { outline-offset: -4px; }
   font-size: 15px; font-weight: 600; line-height: 1.2; color: var(--ink-soft);
 }
 .tab + .tab { border-left: 1px solid var(--rule); }
-/* The channel bar: slides in across the card that's live. */
+/* A bar slides in across the card that's live. */
 .tab::before { content: ""; position: absolute; inset: 0 0 auto; height: 4px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .tab[aria-pressed="true"] { background: var(--surface); color: var(--ink); }
 .tab[aria-pressed="true"]::before { transform: scaleX(1); transition: transform .2s ease; }
@@ -119,7 +121,7 @@ button.address:focus-visible { outline-offset: -4px; }
 .client .plate { flex-basis: 280px; max-height: calc(100vw - 32px); border: 0; margin-block: var(--space-4) 0; }
 .client .how { padding: var(--space-3) var(--space-4) 0; font-size: 19px; line-height: 1.35; font-weight: 600; text-wrap: pretty; }
 .client .address { min-height: 0; padding: 2px var(--space-4) var(--space-3); font-size: 16px; }
-.client .licence { margin-bottom: var(--space-3); }
+.client .license { margin-bottom: var(--space-3); }
 .client .foot { padding: 0 var(--space-4) var(--space-3); display: flex; justify-content: flex-end; }
 .client .foot .btn { min-width: 96px; min-height: 48px; }
 
@@ -128,7 +130,7 @@ button.address:focus-visible { outline-offset: -4px; }
 .sheet-head > div { flex: 1; padding-block: var(--space-2); }
 .sheet-head h1 { font-size: 21px; line-height: 1.25; font-weight: 600; }
 .sheet-head p { font-size: 14px; line-height: 1.3; color: var(--ink-soft); }
-.mark { width: 32px; height: 32px; flex: none; border-radius: var(--radius-md); }
+.mark { width: 32px; height: 32px; flex: none; border-radius: var(--radius-md); object-fit: cover; }
 .sheet-body { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
 /* The button stays above the keyboard while the message scrolls under it. */
 .sheet-foot { position: sticky; bottom: 0; margin: auto calc(-1 * var(--space-4)) calc(-1 * var(--space-4)); padding: var(--space-3) var(--space-4); background: var(--paper); border-top: 1px solid var(--rule); }
@@ -142,6 +144,7 @@ input, textarea {
   border: 1px solid var(--ink-faint); border-radius: var(--radius-sm); font-size: 16px; line-height: 1.4; -webkit-user-select: text; user-select: text;
 }
 textarea { resize: none; field-sizing: content; }
+::placeholder { color: var(--ink-faint); opacity: 1; }
 :is(input, textarea):focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent); }
 /* Big enough to read a number back across a table. */
 .big { min-height: 64px; font-size: 27px; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }

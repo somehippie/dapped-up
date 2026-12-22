@@ -9,8 +9,9 @@ import org.json.JSONObject;
 
 /**
  * What the native side needs to know about the cards, kept in the app's private storage: each
- * card's id, tab name and link, which one is live, and your edits. The page owns the rest
- * (assets/ui/cards.js) and sends this summary every time it draws.
+ * card's id, tab name, link and picture, which one is live, and your edits. The page owns the
+ * rest (assets/ui/cards/cards.js) and sends this summary every time it draws. Only cards with a
+ * link are in it, so a blank one can't answer a tap.
  */
 final class Store {
     private static final String CARDS = "cards";
@@ -21,7 +22,7 @@ final class Store {
         return c.getSharedPreferences("cards", Context.MODE_PRIVATE);
     }
 
-    /** [{"id": "links", "tab": "Linktree", "url": "https://..."}, ...] */
+    /** [{"id": "work", "tab": "Work", "url": "https://...", "tap": "https://...", "picture": "img/work.webp"}, ...] */
     static JSONArray cards(Context c) {
         try {
             return new JSONArray(prefs(c).getString(CARDS, "[]"));
@@ -42,9 +43,10 @@ final class Store {
         prefs(c).edit().putString(ACTIVE, id).apply();
     }
 
-    static String activeUrl(Context c) {
+    /** What a tap hands over: the live card's link, or nothing if there isn't one yet. */
+    static String activeLink(Context c) {
         JSONObject card = card(c, active(c));
-        return card == null ? null : card.optString("url", null);
+        return card == null ? null : card.optString("tap", card.optString("url", null));
     }
 
     static JSONObject card(Context c, String id) {

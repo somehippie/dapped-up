@@ -15,7 +15,7 @@ public final class CardService extends HostApduService {
         Type4Tag.Listener listener = onScreen;
         if (listener == null) return Type4Tag.NOT_FOUND;
         if (tag == null) { // a new touch: share whichever card is live right now
-            String url = Store.activeUrl(this);
+            String url = Store.activeLink(this);
             if (url == null) return Type4Tag.NOT_FOUND;
             tag = new Type4Tag(NdefUri.message(url), listener);
         }

@@ -144,7 +144,7 @@ def icons():
     draw = lambda s: path(s, 57, 55, .99, clip=full)
     yours, theirs = mark()
     (RES / "drawable/ic_dap.xml").write_text(vector(108, [(GREEN, draw(theirs)), (BONE, draw(yours))]))
-    # One colour, for themed icons and the quick settings tile, needs wider gaps to read.
+    # One color, for themed icons and the quick settings tile, needs wider gaps to read.
     (RES / "drawable/ic_dap_mono.xml").write_text(vector(108, [("#FFFFFF", draw(unary_union(mark(2.5))))]))
     # Nothing crops the tile's icon, so the arms get ends of their own.
     hands = unary_union(mark(2.7)).intersection(box(-31, -27, 40, 40))
@@ -206,7 +206,7 @@ def keyframes(total):
 
 
 def drawing(k, middle, cy, height):
-    """The clasp in layers that can move. Here the gaps are strokes in the colour behind it."""
+    """The clasp in layers that can move. Here the gaps are strokes in the color behind it."""
     def d(shape):
         return "".join("M" + "L".join(f"{x:.2f} {y:.2f}" for x, y in list(p.exterior.coords)[:-1]) + "Z"
                        for p in getattr(shape.simplify(.006), "geoms", [shape.simplify(.006)]))

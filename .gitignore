@@ -2,6 +2,7 @@
 /signing/
 
 # Builds and machine-specific files
+*.apk
 /build/
 /app/build/
 .gradle/

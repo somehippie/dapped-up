@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="dap.css">
 <link rel="stylesheet" href="app.css">
 </head>
-<body data-flavor="pb">
+<body>
 
 <!-- What you see: the live card on top to look at, everything you press at the bottom. -->
 <main id="home" class="home">
@@ -26,10 +26,11 @@
 
   <div class="controls">
     <div class="tabs" id="tabs" role="group" aria-label="Card to share"></div>
-    <div class="actions" role="group" aria-label="Other ways to hand it over">
+    <div class="actions" id="actions" role="group" aria-label="Other ways to hand it over">
       <div class="pair"><button class="btn btn-primary" data-open="text">Text</button><button class="btn btn-secondary" data-open="email">Email</button></div>
       <div class="pair"><button class="btn btn-secondary" data-open="client">QR code</button><button class="btn btn-secondary" id="share">Share</button></div>
     </div>
+    <button class="btn btn-primary wide" id="start" data-open="edit" hidden>Make this card yours</button>
   </div>
 </main>
 
@@ -73,9 +74,9 @@
 <section class="panel sheet" id="edit" aria-labelledby="edit-h" hidden>
   <header class="sheet-head"><img class="mark" data-mark alt=""><div><h1 id="edit-h">Edit this card</h1><p data-tab></p></div><button class="quiet" data-close>Cancel</button></header>
   <form class="sheet-body" id="edit-form" novalidate>
-    <div class="field"><label for="e-url">Link</label><input id="e-url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="url-error"><p class="error" id="url-error" role="alert" hidden></p></div>
+    <div class="field"><label for="e-url">Link</label><input id="e-url" name="url" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="yoursite.com" aria-describedby="url-error"><p class="error" id="url-error" role="alert" hidden></p></div>
     <div class="field"><label for="e-tab">Tab name</label><input id="e-tab" name="tab" maxlength="14" autocomplete="off"></div>
-    <div class="field"><label for="e-name">Name on the card</label><input id="e-name" name="name" maxlength="32" autocomplete="off"></div>
+    <div class="field"><label for="e-name">Name on the card</label><input id="e-name" name="name" maxlength="32" autocomplete="off" aria-describedby="name-error"><p class="error" id="name-error" role="alert" hidden></p></div>
     <div class="field"><label for="e-second">Second line (optional)</label><input id="e-second" name="second" maxlength="32" autocomplete="off"></div>
     <div class="field"><label for="e-line">What you do</label><textarea id="e-line" name="line" rows="2" maxlength="90"></textarea></div>
     <div class="field"><label for="e-text">Text message</label><textarea id="e-text" name="text" rows="3"></textarea></div>
@@ -83,7 +84,8 @@
     <div class="field"><label for="e-email">Email message</label><textarea id="e-email" name="email" rows="4"></textarea></div>
     <div class="field"><label for="e-sign">Email sign-off</label><textarea id="e-sign" name="sign" rows="2"></textarea></div>
     <p class="added" id="edit-note"></p>
-    <button class="btn btn-secondary wide" type="button" id="reset">Undo all my edits to this card</button>
+    <button class="btn btn-secondary wide" type="button" id="another">Save and add another card</button>
+    <button class="btn btn-secondary wide" type="button" id="reset"></button>
     <div class="sheet-foot"><button class="btn btn-primary wide">Save card</button></div>
   </form>
 </section>
@@ -117,7 +119,7 @@
 <div class="sr-only" id="announce" role="status"></div>
 
 <script src="qrcodegen.js"></script>
-<script src="cards.js"></script>
+<script src="cards/cards.js"></script>
 <script src="dap.js"></script>
 <script src="app.js"></script>
 </body>

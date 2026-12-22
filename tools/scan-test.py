@@ -1,8 +1,12 @@
 """Scans the codes off real screenshots, the way a phone camera would meet them.
 
-  node tools/shots.mjs /tmp/shots && python tools/scan-test.py /tmp/shots
-Needs opencv-python, numpy and zbar's zbarimg. Two separate decoders have to agree on the link.
+  node tools/shots.mjs /tmp/shots && python tools/scan-test.py /tmp/shots        your own cards
+  node tools/shots.mjs /tmp/shots --cards tools/test-cards/filled                or the made-up ones
+
+Needs opencv-python, numpy and zbar's zbarimg, which gives two separate decoders. Either may be the one that reads
+a code, as with two phones, and neither may ever read the wrong link.
 """
+import json
 import pathlib
 import subprocess
 import sys
@@ -11,11 +15,6 @@ import tempfile
 import cv2
 import numpy as np
 
-LINKS = {
-    "links": "https://linktr.ee/pbjelly",
-    "tech": "https://somehippie.github.io/small-tech-llc/",
-    "homes": "https://somehippie.github.io/paolo-bonaccorsi-re/",
-}
 rng = np.random.default_rng(7)
 
 
@@ -73,7 +72,7 @@ SCENES = [
     ("upside down", dict(width=600, turn=180)),
     # A screen makes its own light, so in the dark a camera exposes for it and the cost is grain.
     ("dim room, grainy", dict(width=600, light=.75, noise=18, blur=.8)),
-    # Sun on the glass lifts the black squares to mid grey.
+    # Sun on the glass lifts the black squares to mid gray.
     ("washed out by the sun", dict(width=600, light=.45, lift=120, noise=4)),
     ("shaky hand", dict(width=700, blur=2.2)),
     ("a light reflecting on it", dict(width=700, glare=.55)),
@@ -86,7 +85,10 @@ FRAMES = 5
 
 
 def main(folder):
-    shots = [(t, i, v) for t in ("light", "dark") for i in LINKS for v in ("", "-client")]
+    links = json.loads((pathlib.Path(folder) / "links.json").read_text())     # what each code should say
+    if not links:
+        sys.exit("There are no codes to scan: the cards are still blank. Fill one in, or use the made-up ones.")
+    shots = [(t, i, v) for t in ("light", "dark") for i in links for v in ("", "-client")]
     bad = 0
     print(f"{'':28}{'OpenCV':>10}{'ZBar':>10}{'either':>10}")
     for name, how in SCENES:
@@ -99,13 +101,13 @@ def main(folder):
                 a |= opencv(img)
                 b |= zbar(img)
             for found in (a, b):
-                wrong = found - {LINKS[card]}
+                wrong = found - {links[card]}
                 if wrong:
                     print("WRONG LINK", name, theme, card, view, wrong)
                     bad += 1
-            hits[0] += LINKS[card] in a
-            hits[1] += LINKS[card] in b
-            hits[2] += LINKS[card] in a | b
+            hits[0] += links[card] in a
+            hits[1] += links[card] in b
+            hits[2] += links[card] in a | b
         print(f"{name:28}" + "".join(f"{h:>7}/{len(shots)}" for h in hits))
         bad += hits[2] < len(shots)
     return bad

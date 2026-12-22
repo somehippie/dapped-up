@@ -3,6 +3,7 @@ name: Build
 on:
   push:
   pull_request:
+  workflow_dispatch: # adds a "Run workflow" button
 
 permissions:
   contents: read
@@ -12,17 +13,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Your cards
+        run: node tools/check-cards.mjs
       - uses: gradle/actions/wrapper-validation@v6 # is gradle-wrapper.jar a genuine one?
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 17
           cache: gradle
-      - name: Tap tests, Android's own checks and a debug build
+      - name: Build the app, with the tap tests and Android's own checks
         run: ./gradlew testDebugUnitTest lintDebug assembleDebug
       - name: Everything Android's checks found
         if: failure()
         run: cat app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt || true
+      - name: Name it
+        run: cp app/build/outputs/apk/debug/app-debug.apk Dapped-Up.apk
+      - uses: actions/upload-artifact@v7 # your app, at the bottom of the run's page
+        with:
+          path: Dapped-Up.apk
+          archive: false
       - name: Screens
         run: |
           npm install --no-save --no-package-lock playwright

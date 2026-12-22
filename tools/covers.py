@@ -1,56 +1,53 @@
-"""Crops the three card covers, and the small pictures beside "Text this card", from the original photos.
+"""Draws the covers the blank cards start with, from the same hands and arms as the logo.
 
-  img/orb-wide.webp  Linktree: the wide shot of The Orb that's the profile picture there
-  img/orb.webp       Small Tech: the photo of The Orb from the top of its home page, closer in
-  img/hills.webp     Real estate: the hills from the top of its home page
+    python tools/covers.py          (needs shapely)
 
-A card only has room for a thin strip, from about 2.4 to 4 times as wide as it's tall, so each crop keeps what
-matters across the middle. Two cards share a subject, so one is wide and one is close.
-
-  python tools/covers.py <folder with ORB.png, ORB1.webp and REhills.jpg>        (needs Pillow)
+A card shows a strip of its cover, from about 2.4 to 4 times as wide as it's tall, so what matters runs across
+the middle and the rest can go.
 """
-import io
-import pathlib
-import sys
+from shapely.affinity import translate
+from shapely.geometry import box
+from shapely.ops import unary_union
 
-from PIL import Image, ImageCms
+import dap
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "app/src/main/assets/ui/img"
-SHAPE = 496 / 1200
-
-# (photo, left, top, width) for each cover, then (photo, left, top, size) for the square marks
-COVERS = {"orb-wide": ("ORB.png", 0, 560, 1648), "orb": ("ORB1.webp", 560, 560, 2250), "hills": ("REhills.jpg", 0, 108, 1280)}
-MARKS = {"orb": ("ORB.png", 640, 405, 350), "hills": ("REhills.jpg", 850, 180, 300)}
+OUT = dap.UI / "cards/img"
+W, H = 1200, 496
+FRAME = box(0, 0, W, H)
 
 
-def photo(folder, name):
-    """A photo in plain sRGB, whatever the camera used. Nothing hidden in the file comes along."""
-    im = Image.open(pathlib.Path(folder) / name)
-    profile = im.info.get("icc_profile")
-    if profile:
-        im = ImageCms.profileToProfile(im, ImageCms.ImageCmsProfile(io.BytesIO(profile)), ImageCms.createProfile("sRGB"), outputMode="RGB")
-    im = im.convert("RGB")
-    im.info.clear()
-    return im
+def svg(name, ground, *paths):
+    body = "".join(f'<path fill="{color}" d="{d}"/>' for color, d in paths)
+    (OUT / f"{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><rect width="{W}" height="{H}" fill="{ground}"/>{body}</svg>\n')
 
 
-def square(folder, mark, room=0.0):
-    """One of the marks, with some extra around it when the icon crops the edges."""
-    name, x, y, size = MARKS[mark]
-    pad = round(size * room)
-    return photo(folder, name).crop((x - pad, y - pad, x + size + pad, y + size + pad))
+def clasp():
+    """The dap itself, arms running off both corners."""
+    yours, theirs = (dap.path(hand, 612, 258, 5.7, clip=FRAME) for hand in dap.mark())
+    svg("clasp", "#2F5644", ("#8DB9A2", theirs), ("#F2F3F1", yours))
 
 
-def main(folder):
-    OUT.mkdir(parents=True, exist_ok=True)
-    for cover, (name, x, y, w) in COVERS.items():
-        band = photo(folder, name).crop((x, y, x + w, y + round(w * SHAPE)))
-        if w > 1440:
-            band = band.resize((1440, round(1440 * SHAPE)), Image.LANCZOS)
-        band.save(OUT / f"{cover}.webp", quality=82, method=6)
-    for mark in MARKS:
-        square(folder, mark).resize((160, 160), Image.LANCZOS).save(OUT / f"{mark}-mark.webp", quality=84, method=6)
+def arms():
+    """Pairs of arms, one behind the next."""
+    def pair(step):
+        a, b = 200, 13
+        return translate(unary_union([box(-a, -b, b, b), box(-b, -a, b, b)]), step, step)
+    light, dark = (dap.path(unary_union([pair(s) for s in steps]), 600, 300, 4.6, clip=FRAME) for steps in ((-76, 0, 76), (-38, 38, 114)))
+    svg("arms", "#22344F", ("#E9C46A", light), ("#6F8FB8", dark))
+
+
+def fingers():
+    """A row of raised hands: four fingers each, in the lengths the logo uses. All one color, and never a skin tone."""
+    r, step, row = 34, 76, ""
+    for hand in range(4):
+        for i, tip in enumerate(dap.TIPS):
+            x, top = 46 + hand * 4 * step + hand * 24 + i * step, 640 - tip * 23
+            row += f"M{x - r},{H}V{top:.0f}a{r},{r} 0 0 1 {2 * r},0V{H}z"
+    svg("fingers", "#E3A73F", ("#2F5644", row))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    OUT.mkdir(parents=True, exist_ok=True)
+    clasp()
+    arms()
+    fingers()

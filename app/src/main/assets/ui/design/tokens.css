@@ -1,6 +1,6 @@
-/* One look for the whole app: the paper and ink of the Paolo Bonaccorsi design system with Small Tech's green.
-   It doesn't change from card to card. A card brings its own cover, words and typeface, nothing else.
-   dap = the logo's colours, the same by day and by night. The hands are drawn in them at 3:1 or better. */
+/* One look for the whole app: paper, ink and one green. It doesn't change from card to card. A card brings its
+   own cover, words and typeface, nothing else. Change the colors here and the whole app follows.
+   dap = the logo's colors, the same by day and by night. The hands are drawn in them at 3:1 or better. */
 :root {
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px;  --space-4: 16px;
   --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
@@ -51,8 +51,7 @@
   }
 }
 
-/* A card's flavor is only the typeface of its words, matched to the page it opens. */
-[data-flavor="pb"], [data-flavor="st"] { --face: var(--font-archivo); }
-[data-flavor="re"] { --face: var(--font-public); }
-[data-flavor] { color: var(--ink); font-family: var(--face); }
+/* A card's `type` is only the typeface of its words, so it can match the page it opens. */
+body, .card, .client { --face: var(--font-archivo); color: var(--ink); font-family: var(--face); }
+[data-type="public"] { --face: var(--font-public); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }

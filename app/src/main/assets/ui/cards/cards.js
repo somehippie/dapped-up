@@ -21,6 +21,7 @@
  *   license                      A license number that has to be on every ad. It's shown on the card and added
  *                                to every message, and editing a message can't remove it.
  *   mark                         A square picture for small places, when the cover doesn't crop well.
+ *   dap                          true, when the link is your own site and it plays the dap for people who tap.
  *   type                         "wide" or "public" for a different typeface.
  */
 window.CARDS = [

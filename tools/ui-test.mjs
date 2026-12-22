@@ -298,6 +298,27 @@ console.log("Starting with nothing in it");
   await q.done();
 }
 
+console.log("On their phone, when a page plays the dap");
+{
+  const visit = async (address, { reduce, tag = "" } = {}) => {
+    const p = await (await browser.newContext({ viewport: { width: 390, height: 700 }, reducedMotion: reduce ? "reduce" : "no-preference" })).newPage();
+    p.errors = []; p.on("pageerror", e => p.errors.push(e.message));
+    await p.route("**/their-visit*", r => r.fulfill({ contentType: "text/html", body: `<!doctype html><title>A site</title><style>b, span, .line, .edge { color: red; display: none }</style><button style="position:fixed;top:0;left:0;width:100%;height:80px">Menu</button><h1 id="menu">Hello</h1><script src="/web/dapped-up.js" ${tag} defer></script>` }));
+    await p.goto(filled.origin + "/their-visit" + address);
+    p.panel = () => p.evaluate(() => { const h = [...document.body.children].find(e => e.shadowRoot); return h ? h.shadowRoot.querySelector(".words").innerText.replace(/\n+/g, " / ") : null; });
+    return p;
+  };
+  const p = await visit("?from=card#dap"); await p.waitForTimeout(700);
+  check("two hands dap across the top", await p.panel() === "Dapped up / Good meeting you.", await p.panel());
+  check("the address is clean again", p.url() === filled.origin + "/their-visit?from=card", p.url());
+  check("the page under it can still be pressed", await p.evaluate(() => document.elementFromPoint(60, 40).textContent) === "Menu");
+  check("it's hidden from screen readers, and the site's styles can't reach it", await p.evaluate(() => { const h = [...document.body.children].find(e => e.shadowRoot); return h.getAttribute("aria-hidden") === "true" && getComputedStyle(h.shadowRoot.querySelector("b")).color === "rgb(242, 243, 241)"; }));
+  await p.waitForTimeout(2600); check("then it's gone", await p.panel() === null && p.errors.length === 0, p.errors.join(" | ")); await p.context().close();
+  for (const address of ["", "#menu", "#dapper"]) { const q = await visit(address); await q.waitForTimeout(700); check(`nobody else sees it: "${address}"`, await q.panel() === null && q.url().endsWith("/their-visit" + address)); await q.context().close(); }
+  const r = await visit("#dap", { reduce: true, tag: 'data-title="Hello again" data-words="From Sam"' }); await r.waitForTimeout(700);
+  check("with motion turned off it's a still picture, in your own words", await r.panel() === "Hello again / From Sam" && await r.evaluate(() => [...document.body.children].find(e => e.shadowRoot).shadowRoot.getAnimations().length) === 0, await r.panel()); await r.context().close();
+}
+
 console.log("Straight from the folder, with the app's own cards");
 {
   const p = await (await browser.newContext({ viewport: { width: 412, height: 847 } })).newPage(), errors = [];

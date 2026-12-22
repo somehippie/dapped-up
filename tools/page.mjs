@@ -13,7 +13,7 @@ export async function servePage(cards = CARDS) {
   const server = createServer((ask, answer) => {
     const name = decodeURIComponent(new URL(ask.url, "http://localhost").pathname);
     if (name === "/favicon.ico") return answer.writeHead(204).end();
-    const file = name.startsWith("/cards/") ? path.join(cards, name.slice("/cards/".length)) : path.join(UI, name);
+    const file = name.startsWith("/cards/") ? path.join(cards, name.slice("/cards/".length)) : path.join(name.startsWith("/web/") ? ROOT : UI, name);
     readFile(file).then(
       body => answer.writeHead(200, { "content-type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream" }).end(body),
       () => answer.writeHead(404).end());
